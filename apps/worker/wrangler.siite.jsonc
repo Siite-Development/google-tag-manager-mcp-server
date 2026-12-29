@@ -31,7 +31,17 @@
   "kv_namespaces": [
     { "binding": "OAUTH_KV", "id": "55444d5c9b3245f28200c6b0636fcbf5" },
   ],
-  "observability": { "enabled": false },
+  // Query strings are hidden because /callback carries Google's one-time sign-in code.
+  "observability": {
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true,
+    },
+    "traces": { "enabled": false },
+  },
   "vars": {
     "SHOW_HOST_NOTICE": "false",
     "GTM_SNAPSHOT_CACHE_ENABLED": "true",
