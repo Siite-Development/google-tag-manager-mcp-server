@@ -1,0 +1,41 @@
+// Siite's own deployment. Kept separate from wrangler.jsonc so that syncing the
+// fork with stape-io never conflicts. Copy new Durable Object migrations and
+// bindings here when upstream adds them to wrangler.jsonc.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "siite-gtm-mcp",
+  "account_id": "19fa95a2298406b50ab7b690ae8751cf",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  // The custom domain creates DNS and the certificate. The route keeps the
+  // zone-wide *siite.dk/* analytics Worker from running in front of sign-in.
+  "routes": [
+    { "pattern": "gtm.mcp.siite.dk", "custom_domain": true },
+    { "pattern": "gtm.mcp.siite.dk/*", "zone_name": "siite.dk" },
+  ],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["GoogleTagManagerMCPServer"] },
+    { "tag": "v2", "new_sqlite_classes": ["GtmReadCache"] },
+    { "tag": "v3", "new_sqlite_classes": ["GtmRequestCoordinator"] },
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "class_name": "GtmReadCache", "name": "GTM_READ_CACHE" },
+      { "class_name": "GtmRequestCoordinator", "name": "GTM_REQUEST_COORDINATOR" },
+      { "class_name": "GoogleTagManagerMCPServer", "name": "MCP_OBJECT" },
+    ],
+  },
+  "kv_namespaces": [
+    { "binding": "OAUTH_KV", "id": "55444d5c9b3245f28200c6b0636fcbf5" },
+  ],
+  "observability": { "enabled": false },
+  "vars": {
+    "SHOW_HOST_NOTICE": "false",
+    "GTM_SNAPSHOT_CACHE_ENABLED": "true",
+    "GTM_REQUEST_SCHEDULER_ENABLED": "true",
+    "GTM_QUOTA_PROJECT_ID": "siite-gtm-mcp",
+  },
+}
